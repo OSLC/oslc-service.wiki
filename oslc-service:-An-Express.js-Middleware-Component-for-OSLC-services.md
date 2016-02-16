@@ -14,6 +14,15 @@ A typical Express Web application would include OSLC services using code similar
 	module.exports = app;
 	console.log('oslc-server running on port:'+env.listenPort);
 
+Environment and other configuration information is provided in env.js. This configuration information would usually include the environment in which the application is intended to run (dev, test, production), the service provider catalog describing the OSLC domains and services the server should be configured with, configuration information for the underlying database, and any other configuration information that might be specific to the application. Configuration information for Express itself is in config/express.js. This contains the setup for other Express middleware components for authentication, logging, body parsing, entity body compression, session management, dynamic document processing, and static document access. The express.js config file includes OSLC middleware services just like any other Express middleware:
+
+    module.exports = function() {
+        var app = express();
+        app.use(oslcService(env));
+        return app;
+    }
+`app.use(oslcService(env));` configures the OSLC services and sets the express routes for any LDPCs and discovery resources that are defined by the configuration information.
+
 Key features:
 - Supports OSLC v2 and v3
 - Supports projects that contain root LDPCs for projects and supported OSLC domains (cm, ccm, rm, qm, am)
