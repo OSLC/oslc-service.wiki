@@ -1,4 +1,4 @@
-## oslc service: An Express.js Middleware Component for OSLC services
+## oslc-service: An Express.js Middleware Component for OSLC services
 
 oslc-service is an Express.js middleware component that can be used to provide OSLC services to any Node/Express Web application. oslc-service provides OSLC services by implementing the OSLC capabilities defined in the OASIS OSLC specifications.
 
