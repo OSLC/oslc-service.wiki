@@ -47,6 +47,7 @@ Future features:
 
 The rest of this Wiki contains notes on the implementation of and documentation for the use of the oslc-service.
 
+## [[ High Level Design | HighLevelDesign ]]
 ## [[ Configuration | Configuration ]]
 ## [[ Authentication | Authentication ]]
 ## [[ OSLC and LDP CRUD Resource Operations | ResourceOperations ]]
