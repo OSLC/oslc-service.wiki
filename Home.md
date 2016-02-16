@@ -45,7 +45,16 @@ Future features:
 - Actions and Automation
 - Tracked Resource Set
 
+
 The rest of this Wiki contains notes on the implementation of and documentation for the use of the oslc-service.
+
+### Governance
+
+oslc-service, like all the OSLC4JS projects is Open Source software using the Apache v2 license. 
+- [OSLC/oslc-service](https://github.com/OSLC/oslc-service) GitHub Project: provides source code management
+- [Wiki](https://github.com/OSLC/oslc-service/wiki) This Wiki: provides project design and detailed documentation
+- [Track & Plan](https://hub.jazz.net/project/jamsden/oslc-service/track) IBM DevOps Services Track & Plan: used for project planning and issue management
+- [npm package](https://www.npmjs.com/) The Node module is published as an npm package, install with `npm install oslc-service`
 
 ## [[ High Level Design | High Level Design ]]
 ## [[ Configuration | Configuration ]]
