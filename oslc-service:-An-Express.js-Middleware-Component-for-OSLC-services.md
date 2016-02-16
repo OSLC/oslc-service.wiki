@@ -1,0 +1,49 @@
+oslc-service is an Express.js middleware component that can be used to provide OSLC services to any Node/Express Web application. oslc-service provides OSLC services by implementing the OSLC capabilities defined in the OASIS OSLC specifications.
+
+A typical Express Web application would include OSLC services using code similar to the following:
+
+	// The NODE_ENV environment variable is often not properly set, default to development
+	process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+	var env = require('./config/env.js');
+
+	// Load, configure and initialize the Express module given its configuration
+	var express = require('./config/express');
+	var app = express();
+
+	app.listen(env.listenPort, env.listenHost);
+	module.exports = app;
+	console.log('oslc-server running on port:'+env.listenPort);
+
+Key features:
+- Supports OSLC v2 and v3
+- Supports projects that contain root LDPCs for projects and supported OSLC domains (cm, ccm, rm, qm, am)
+- OSLC Discovery (both LDPC Link header based discovery and using OSLC discovery resources)
+- Create, Read, Update and Delete LDPCs and OSLC resources for any domain
+- Resource preview
+- Delegated dialogs for creation and selection of OSLC resources with default dialogs derived from domain vocabularies and shape constraints
+- Dynamically configured at startup based on service provider catalog JSON-LD file
+    - supported domains with dynamic configuration based on chosen domain vocabularies and shapes
+    - default project (create if missing)
+    - root LDPCS (create any that are missing on startup)
+- Implemented as an Express.js middleware component to exploiting dynamic and asynchronous capabilities of JavaScript and Node
+- Provides an architecture for implementing OSLC adapters to existing data sources:
+    - Utilizes ldp-service for LDP capabilities and persistence of resources as needed
+
+Future features:
+- OSLC Query capability
+- Actions and Automation
+- Tracked Resource Set
+
+The rest of this Wiki contains notes on the implementation of and documentation for the use of the oslc-service.
+
+## [[ Authentication | Authentication ]]
+## [[ OSLC and LDP CRUD Resource Operations | ResourceOperations ]]
+## [[ OSLC Discovery | Discovery ]]
+## [[ Resource Preview | ResourcePreview ]]
+## [[ Delegated Dialogs | DelegatedDialogs ]]
+## [[ Attachments | Attachments ]]
+## [[ Implementing the Change Management Domain | CMDomain ]]
+## [[ Using Resource Shapes | ResourceShapes ]]
+## [[ Creating Data Source Adapters | CreatingAdapters ]]
+## [[ OSLC Query | OSLCQuery ]]
+
