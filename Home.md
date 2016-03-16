@@ -57,6 +57,7 @@ oslc-service, like all the OSLC4JS projects is Open Source software using the Ap
 - [npm package](https://www.npmjs.com/) The Node module is published as an npm package, install with `npm install oslc-service`
 
 ## [[ High Level Design | High Level Design ]]
+## [[ Persistence Strategy ]]
 ## [[ Configuration | Configuration ]]
 ## [[ Authentication | Authentication ]]
 ## [[ OSLC and LDP CRUD Resource Operations | ResourceOperations ]]
