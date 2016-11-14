@@ -69,7 +69,7 @@ oslc-service, like all the OSLC4JS projects is Open Source software using the Ap
 ## [[ Implementing the Change Management Domain | CMDomain ]]
 ## [[ Using Resource Shapes | ResourceShapes ]]
 ## [[ Creating Data Source Adapters | CreatingAdapters ]]
-## [[ OSLC Query | OSLCQuery ]]
+## [[ OSLC Query | OSLC Query ]]
 ## [[ OSLC Creation Factory | OSLC Creation Factory ]]
 
 
