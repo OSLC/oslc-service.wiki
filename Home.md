@@ -63,8 +63,6 @@ oslc-service, like all the OSLC4JS projects is Open Source software using the Ap
 ## [[ Authentication | Authentication ]]
 ## [[ OSLC and LDP CRUD Resource Operations | ResourceOperations ]]
 ## [[ OSLC Discovery | Discovery ]]
-
-OSLC uses the 
 ## [[ Resource Preview | ResourcePreview ]]
 ## [[ Delegated Dialogs | DelegatedDialogs ]]
 ## [[ Attachments | Attachments ]]
