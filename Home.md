@@ -32,6 +32,8 @@ Key features:
 - Create, Read, Update and Delete LDPCs and OSLC resources for any domain
 - Resource preview
 - Delegated dialogs for creation and selection of OSLC resources with default dialogs derived from domain vocabularies and shape constraints
+- Query Capability that enables OSLC queries on resources
+- Creation Factory that allows users to POST resources corresponding to a Resource Shape
 - Dynamically configured at startup based on service provider catalog JSON-LD file
     - supported domains with dynamic configuration based on chosen domain vocabularies and shapes
     - default project (create if missing)
@@ -41,7 +43,6 @@ Key features:
     - Utilizes ldp-service for LDP capabilities and persistence of resources as needed
 
 Future features:
-- OSLC Query capability
 - Actions and Automation
 - Tracked Resource Set
 
@@ -62,6 +63,8 @@ oslc-service, like all the OSLC4JS projects is Open Source software using the Ap
 ## [[ Authentication | Authentication ]]
 ## [[ OSLC and LDP CRUD Resource Operations | ResourceOperations ]]
 ## [[ OSLC Discovery | Discovery ]]
+
+OSLC uses the 
 ## [[ Resource Preview | ResourcePreview ]]
 ## [[ Delegated Dialogs | DelegatedDialogs ]]
 ## [[ Attachments | Attachments ]]
