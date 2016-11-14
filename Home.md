@@ -62,7 +62,7 @@ oslc-service, like all the OSLC4JS projects is Open Source software using the Ap
 ## [[ Configuration | Configuration ]]
 ## [[ Authentication | Authentication ]]
 ## [[ OSLC and LDP CRUD Resource Operations | ResourceOperations ]]
-## [[ OSLC Discovery | Discovery ]]
+## [[ OSLC Discovery | OSLC Discovery ]]
 ## [[ Resource Preview | ResourcePreview ]]
 ## [[ Delegated Dialogs | DelegatedDialogs ]]
 ## [[ Attachments | Attachments ]]
@@ -70,5 +70,6 @@ oslc-service, like all the OSLC4JS projects is Open Source software using the Ap
 ## [[ Using Resource Shapes | ResourceShapes ]]
 ## [[ Creating Data Source Adapters | CreatingAdapters ]]
 ## [[ OSLC Query | OSLCQuery ]]
+## [[ OSLC Creation Factory | OSLC Creation Factory ]]
 
 
