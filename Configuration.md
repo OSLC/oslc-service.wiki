@@ -1,10 +1,10 @@
-When the server starts up, it reads a config.json file that provides the server configuration information including:
+When the server starts up, it reads a config.json file that provides the server configuration information. The following is one example of a configuration when using MongoDB as a database:
   {
     "scheme": "http",
     "host": "localhost",
     "port": 3000,
     "context": "/r",
-    "mongoURL": "mongodb://localhost:27017/ldp”,
+    "URL": "mongodb://localhost:27017/ldp”,
     “services”: “services.json"
   }
 
@@ -16,9 +16,9 @@ On startup, the service reads the config.json file, gets the services SPC file, 
 
 The service merges the service provider information with the current server configuration. It does not delete any existing services that no longer appear in the SPC because that could loose data. Instead it is expected that an admin with sufficient access rights would use a console to manage old catalogs, or they would simply be retained for compatibility with older apps.
 
-The SPC, SP and Service resources are LDPCs that are stored in MongoDB with the properties specified in the config catalogs.
+The SPC, SP and Service resources are LDPCs that are stored in a database of your choice (e.g. MongoDB, Apache Jena Fuseki) with the properties specified in the config catalogs.
 
-Jazz platform typically uses a single ServiceProviderCatalog at the rootservices URI. This contains ServiceProvider entries for all the service providers, typically one for each ProjectArea.
+Jazz platform typically uses a single ServiceProviderCatalog at the root services URI. This contains ServiceProvider entries for all the service providers, typically one for each ProjectArea.
 
 This allows the services to be configured differently for each project area.
 
@@ -32,7 +32,7 @@ This server uses a single root LDPC for all ChangeRequests, and allows any subty
 
 For example. RTC supports creation factories for:
 
-- ChangeRquest (these are all usages of ChageRequest - another way of depicting subtypes, The RTC admin UI allow creating and updating these usages and providing additional properties and editors) "_:b10", "_:b7", "_:b0", "_:b16", "_:b20", "_:b3", "_:b21", "_:b4", "_:b27", "_:b28"
+- ChangeRequest (these are all usages of ChangeRequest - another way of depicting subtypes, The RTC admin UI allow creating and updating these usages and providing additional properties and editors) "_:b10", "_:b7", "_:b0", "_:b16", "_:b20", "_:b3", "_:b21", "_:b4", "_:b27", "_:b28"
     - adoption
     - task
     - impediment
