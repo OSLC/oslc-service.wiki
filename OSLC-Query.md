@@ -1,8 +1,6 @@
-OSLC Query Capability allows the user to search for resources using the syntax specified in [OSLC Query Specification] (http://open-services.net/bin/view/Main/OSLCCoreSpecQuery). 
+OSLC Query Capability allows the user to search for resources using the syntax specified in [OSLC Query Specification] (http://open-services.net/bin/view/Main/OSLCCoreSpecQuery). Currently, oslc.searchTerms is not implemented.
 
-OSLC assembles SPARQL queries after parsing through the OSLC query syntax including oslc.select, oslc.where, oslc.prefix, oslc.orderBy, and oslc.searchTerms. This syntax is attached to the OSLC Query Base URI and must be URI encoded.
+OSLC assembles an Abstract Syntax Tree while parsing through the query. The service sends it to the LDP Service to parse the query into a query adaptable to the service. For instance, if the user is using Apache Jena Fuseki as the database, it LDP Service will parse the AST into a SPARQL query for that database.
 
-For this service, the OSLC program searches for the resource containing the query base URI indicated in the GET request. If found, the service saves the resource shape in the resource (if any) and parses the query. It checks every variable parsed to see if it's in compliance with the resource shape.
-
-If the parse is successful, the now assembled SPARQL query is sent to the database. A JSON representation of the SPARQL response is sent to the user. If oslc.searchTerms is used, the service counts the number of all the terms in each resource, and returns a list of the resource URI's in order of the number of terms.
+For this service, the OSLC program checks a local dictionary to see if there is a ResourceShape associated with the query base. If so, the service gets the shape from the database. It checks every variable within the query to see if it's in compliance with the ResourceShape.
 
