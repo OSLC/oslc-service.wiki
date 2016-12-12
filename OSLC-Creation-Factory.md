@@ -1,3 +1,3 @@
-OSLC deploys a Creation Factory that allows users to POST new resources. With the exception of the Creation Delegated Dialog, the Creation Factory is the only way to create new resources.
+OSLC deploys a CreationFactory that allows users to POST new resources. With the exception of the Creation Delegated Dialog, the CreationFactory is the only way to create new resources.
 
-// Need to finish explanation
+To POST a new resource, the user has to send a POST or PUT request to the creation URI of the CreationFactory resource. oslc-service compares the new resource with the ResourceShape associated with the CreationFactory; if the new resource complies with the properties of the ResourceShape, the resource is sent to the ldp-service layer.
