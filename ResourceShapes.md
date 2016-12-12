@@ -2,4 +2,4 @@ The service uses Resource Shapes as a means to verify resources that are being c
 
 Each Resource Shape has a set of properties that the service examines to make sure that all resources in requests have the required information. For instance, a Resource Shape may indicate that a property's value must be an integer, or that the value cannot be changed with a PUT or PATCH update.
 
-The service examines shapes through a local 'shape_files' folder. Any shapes that are not in the folder are downloaded as needed.
+The service inserts shapes into the database when first initializing the services after downloading them from the Internet. The URI's for the shapes are stored locally in a dictionary with the associated CreationFactory or QueryCapability URI. When those CreationFactory or QueryCapability URI's are requested, the service loads the respective Resource Shape from the database.
