@@ -1,12 +1,13 @@
 When the server starts up, it reads a config.json file that provides the server configuration information. The following is one example of a configuration when using MongoDB as a database:
-  {
-    "scheme": "http",
-    "host": "localhost",
-    "port": 3000,
-    "context": "/r",
-    "URL": "mongodb://localhost:27017/ldp”,
-    “services”: “services.json"
-  }
+`  {`
+    `"scheme": "http",`
+    `"host": "localhost",`
+    `"port": 3000,`
+    `"context": "/r",`
+    `"URL": "mongodb://localhost:27017/ldp”,`
+    `“services”: “services.json",`
+    `"resources": "change-requests"`
+  `}`
 
 The config information should also reference a services file that is a ServiceProviderCatalog (SPC) used to configure the (initial) services for the server. This file is a JSON-LD file that defines the service providers and services for the server.
 
