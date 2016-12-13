@@ -1,4 +1,5 @@
 When the server starts up, it reads a config.json file that provides the server configuration information. The following is one example of a configuration when using MongoDB as a database:
+
 `  {`
     `"scheme": "http",`
     `"host": "localhost",`
