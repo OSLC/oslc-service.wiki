@@ -47,8 +47,8 @@ Additional Notes:
 * Validation is done on POST, but not PUT
 
 TODO:
-[ ] Convert the implementation to use rdflib.js for parsing and access to in-memory manipulation of RDF
-[ ] Diff with the OSLC3 rio implementation Sam and Steve did in Java to verify the approach and see what else needs to be done
+- [ ] Convert the implementation to use rdflib.js for parsing and access to in-memory manipulation of RDF
+- [ ] Diff with the OSLC3 rio implementation Sam and Steve did in Java to verify the approach and see what else needs to be done
 
 # LDP Service
 1. db.js, make sure the exports.query code is fully functional. It navigates the provided AST. It assumes knowledge of OSLC Query syntax, so please edit as needed
