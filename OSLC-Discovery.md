@@ -1,7 +1,11 @@
 OSLC utilizes Discovery to find Services available to the user.
 
-Upon initializing the server, the program sends the user the resource at the root URI for all of the Services. It is expected to be a Service Provider Catalog, but may differ depending on the user's default services.
+Discovery can be static/up-front, or dynamic/incremental. Dynamic sets link headers on an OPTIONS, HEAD or GET method on a resource. Static actually GETs a ServiceProviderCatalog, or ServiceProvider resource. This oslc-service supports both OSLC 2.0 and OSLC 3.0 discovery.
 
-If there is no resource at the root, the server loads all services as described in a default services JSON file to the database. The path to the default service needs to be in the written out in the "services" key of the configuration files in /config/env/*.
+The kinds of things that can be discovered are:
 
-The service utilizes Link headers for users to find additional resources or information. For example, a user can request an OPTIONS request on a CreationFactory and get the name of the ResourceShape it uses in the Link header.
+* Creation Factory: Service.creationFactory or Accepts: POST on an LDPC. All creation factory URIs are LDPC BasicContainers in order to unify OSLC 2.0 and OSLC 3.0 discovery 
+* Creation and Update constraints
+* Resource preview
+* Delegated Dialog
+* Authentication
