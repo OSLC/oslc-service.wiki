@@ -59,10 +59,6 @@ Future features:
 
 The rest of this Wiki contains notes on the implementation of and documentation for the use of the oslc-service.
 
-### Overall Design
-
-oslc-services is an express middleware component that can be used to add OSLC capabilities on resources in an Express.js application. 
-
 
 
 ### Governance
@@ -74,17 +70,104 @@ oslc-service, like all the OSLC4JS projects is Open Source software using the Ap
 - [npm package](https://www.npmjs.com/) The Node module is published as an npm package, install with `npm install oslc-service`
 
 ## [[ High Level Design | High Level Design ]]
+
+oslc-services is an express middleware component that can be used to add OSLC capabilities on resources in an Express.js application. 
+![OSLC4JS Architecture](https://github.com/OSLC/oslc-service/blob/master/public/images/iot-server-arch.png)
+
+The implementation of ldp-service cannot be a simple delegation to adapter middleware since the interaction between ldp-service and its required storage services does not fit a simple chain of command pattern. For example, creating a new resource and adding it to container involves multiple interactions depending on how the LDPC is implemented. So ldp-service uses an abstract storage.js services interface to specify its storage service requirements, and then different storage service implementations implement this abstract interface. 
+
+Like ldp-service, the implementation of the oslc-service needs flexible access to the database. There are cases where the implementation of an OSLC capability/service requires getting the resource and then processing the result. There are other cases where it doesn’t (mostly the CRUD operations). So the interaction between oslc-service, ldp-service and the storage services.
+
+The implementation of an OSLC capability by oslc-service could:
+1. Delegate whatever it can to ldp-service, especially the CRUD resource operations
+2. Access storage services directly to implement some things such as Query Capability that are not part of LDP
+3. Combine the two since ldp-service exposes its CRUD methods into reusable functions that it calls to implement its own express middleware. These functions could also be called by other services like oslc-service that need similar capability, but have to make additional response modifications.  
+
+There can be many ldp-service instantiations on different storage services used by the same oslc-server. Since oslc-service also depends on storage services (for resource preview, attachments, OSLC 2.0 discovery resources, OSLC query, selective properties), then it is oslc-service that will instantiate the storage services for a particular route, providing that implementation to the ldp-service it uses.
+
 ## [[ Persistence Strategy ]]
+
+ldp-service defines an abstract storage.js module that specifies its generic storage services needs. This abstract module can be instantiated for concrete implementations on specific data sources such as Apache Jena, supported by ldp-service-jena. Adaptors for other data sources would provide concrete implementations that instantiate this ldp-service/storage.js module.
+
+Any user of ldp-service will need to specify the storage services concrete implementation in the env.storageService configuration parameter. This allows an application to establish different routes to different ldp-service instances using different data sources.
+
 ## [[ Configuration | Configuration ]]
+
 ## [[ Authentication | Authentication ]]
+
 ## [[ OSLC and LDP CRUD Resource Operations | ResourceOperations ]]
+
+These can all be handled by the chain of command pattern, oslc-service doesn’t need to do anything additional to support POST, GET, PUT, DELETE operations. 
+
+For POST operations to create new resource (perhaps using the creationFactor URI or an LDPC URI), the oslc-service could modify the request to use a specific kind of LDPC container. However, this implementation assumes:
+1. all resources are created in LDPC BasicContainers (there is no attempt to use LDPC to implement specific OSLC Domain link types using DirectContainers).
+2. ServiceProviderCatalog, ServiceProvider and Service are all LDPC BasicContainers that have additional rdf:types to support OSLC 2.0 discovery. This corresponds to IBM CE tools:
+    1. ServiceProviderCatalog - the root container referenced in the rootservices providerServices elements
+    2. ServiceProvider - corresponds to a Project Area
+    3. Service - a container for different types of resources owned by the tool and contained in a project area
+As a result, once these LDPCs are setup, the oslc-service can just forward the POST request to ldp-service.
+
+## [[ Selective Properties ]]
+
+There’s a couple of ways this could be done, neither of which is a simple delegation to ldp-service. 
+1. GET the full resource, and prune the unselected properties
+2. Do a specific query on the storage service to get only the properties requested
+#2 is preferred because this could be used internally for efficient creation of Compact resource representations. See Query Capability for additional ideas.
+
+This could be implemented using storage services query method, and would simply not be routed to ldp-service.
+
 ## [[ OSLC Discovery | OSLC Discovery ]]
+
+oslc-service extends LDP with:
+* LInk relations and response triples to indicate the types of resources that can be created in an LDPC
+* Link relations that provide resource shapes to constrain the creation of new member resources
+
+OSLC 2.0 discovery resources can be implemented directly in oslc-service using storage service methods.
+
 ## [[ Resource Preview | Resource Preview ]]
+
+oslc-service GET needs to check for Accept=application/x-oslc-compact+xml and then construct a Compact resource for the request URI.
+
+* GET the resource in order to get the title, ideally reusing a storage service query (or selective properties subroutine)
+* look to see if the server has an icon for the resource based on its URI and an icons folder, and use a default icon if not
+* look to see if there's a smallPreview.ejs file for the resource based on its URI, construct a default reflectively if not including identifier, title, description, creator, created, modifiedBy, modified.
+* do the same thing for the large preview but include all properties including anchor tags for link properties with their title and URI.
+
+This could be implemented using storage services query method, and would simply not be routed to ldp-service (no next() call).
+
 ## [[ Delegated Dialogs | DelegatedDialogs ]]
+
+Delegated selection and creation dialogs are only applicable to LDPCs. These will correspond to the Service BasicContainers. 
+
+Delegated dialog discovery is through Service creationDialog and selectionDialog properties and `http://open-services.net/ns/core#creationDialog` and `http://open-services.net/ns/core#selectionDialog` Link header relations. 
+
+These are examples of Link relations that are added by oslc-service after ldp-service has added its Link relations. 
+
 ## [[ Attachments | Attachments ]]
+
+Attachments are not supported by LDP, so this can be handled by olsc-service through direct use of the storage services. Note however that ldp-service might be useful in implementing attachments by creating a BasicContainer to hold the attachments.
+
 ## [[ Implementing the Change Management Domain | CMDomain ]]
+
+OSLC domain vocabularies are implemented through configuration. 
 ## [[ Using Resource Shapes | ResourceShapes ]]
+
 ## [[ Creating Data Source Adapters | CreatingAdapters ]]
+
 ## [[ OSLC Query | OSLC Query ]]
+
+ldp-service doean’t support OSLC query, so this would simply be implemented using storage services directly and would not forward to ldp-service.
+
 ## [[ OSLC Creation Factory | OSLC Creation Factory ]]
 
+## [[ Resource Paging ]]
+
+oslc-service SHOULD implement Linked Data Platform Paging 1.0, and MAY use OSLC paging (ResponseInfo). This implementation could just use LDP-paging, and would therefore be able to handle it in ldp-service.
+
+### [[ Configuration Management ]]
+
+Not supported initially because it would require storage services with versioning capabilities, and its out of scope for this simple oslc-server.
+
+### [[ Tracked Resource Sets ]]
+
+Not related to ldp-service and could be implemented as a separate service.
