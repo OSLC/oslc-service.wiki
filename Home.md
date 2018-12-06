@@ -244,6 +244,66 @@ oslc-service extends LDP with:
 
 OSLC 2.0 discovery resources can be implemented directly in oslc-service using storage service methods.
 
+When an oslc-server server starts up, it reads a service config.json file that provides the server configuration information including:
+```
+{
+    "scheme": "http",
+    "host": "localhost",
+    "port": 3000,
+    "context": "/r",
+    "storageImpl": "ldp-service-jena",
+    "jenaURL": "http://localhost:3030/univ/",
+    "services": path.resolve("./config/defaultServices.json"),
+}
+```
+The config information could also reference a ServiceProviderCatalog that configures the (initial) services for the server. This file could be a JSON-LD file that defines the ServiceProviderCatalog, ServiceProviders and Services for the server, using OSLC 2.0 discover to specify the initial configuration of the repository. 
+
+A server could support updates to the service providers and services while it is running, possibly adding new ServiceProvider BasicContainers to organize different resources.
+
+On startup, the oslc-server could read the config.json file, gets the ServiceProviderCatalog file, reads the JSON-LD and then ensures the service providers, services, and and all the creation factory LDPC URIs, etc. in the services document exists and creates them if they are not.
+
+The service could merge the service provider information with the current server configuration. It does not need to delete any existing services that no longer appear in the ServiceProviderCatalog because that could loose data. Instead it is expected that an admin with sufficient access rights would use a console to manage old catalogs, an admin app could be provided that supported deleting or archiving old LDPCs, or they would simply be retained for compatibility with older apps.
+
+The ServiceProviderCatalog, ServiceProvider and Service resources are LDPCs that are stored in persistent store with the properties specified in the config catalogs.
+
+The IBM Jazz apps specify the services provide by a server in their rootservices resource, including the ServiceProviderCatalogs. This contains ServiceProvider entries for all the service providers, typically one for each project area.
+
+This allows the services to be configured differently for each LDPC.
+
+The @id’s in the catalogs are relative to the server. The full URL is added when the server is configured so that the stored resources have fully qualified URIs, without having to hard code that information in the spa.json or serviceProvider.json files.
+
+The initial or default ServiceProviderCatalog could have one default service provider representing a generic LDPC that could be used for anything. Others could created dynamically by POSTing to create a new ServiceProvider LDPC. But the sample server could support the OSLC CM 3.0 and OSLC RM 2.1 vocabularies and shapes. Users could create their own folders in this root LDPC representing whatever organization of resources they want. 
+
+The default configuration should create a default LDPC the user can use for experimenting to create resources. POST can be used to create other LDPCs.
+
+For example, RTC uses different LDPC/folder/creation factory for each change request type. 
+
+An oslc-server could use a single root LDPC for all ChangeRequests, and Requirements and allows any subtype to be created in that folder. Subtypes are discovered from the OSLC CM vocabulary. Servers could then organize the resources by function into sub-LDPCs instead of having type-specific LDPCs.
+
+For example. RTC supports creation factories for:
+* ChangeRequest (these are all usages of ChangeRequest - another way of depicting subtypes using dcterms:type not rdf:type, The RTC admin UI allow creating and updating these usages and providing additional properties and editors) 
+    * adoption
+    * task
+    * impediment
+    * defect
+    * planItem
+    * retrospective
+    * epic
+    * drafts
+    * buildtrackingitem
+* SelectionDialog 
+    * default
+    * requirementsChangeRequest
+    * task
+    * defect
+    * planItem
+* CreationDialog
+    * task
+    * requirementsChangeRequest
+    * planItem
+    * defect, default (in the same oslc:Dialog as multiple usages)
+
+
 ## [[ Resource Preview | Resource Preview ]]
 
 oslc-service GET needs to check for Accept=application/x-oslc-compact+xml and then construct a Compact resource for the request URI.
