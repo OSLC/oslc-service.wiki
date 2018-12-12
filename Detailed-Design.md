@@ -225,6 +225,15 @@ Cons:
 
 Which approach should be used?
 
+OSLC Core 3.0 leverages LDP to formalize the resources that an OSLC server provides. This reduces the variability of OSLC servers by having predictable resource formats (Turtle and JSON-LD) so that applications can understand the state of the resource representation, and how to find the links to other potentially interesting resources by leveraging RDF. 
+
+However, an OSLC server is not required to be a general purpose LDP server. Rather an OSLC server needs to decide how it organizes and implements its resources. OSLC servers are required to support LDPCs for resource containment, but they are not required to support any LDPC container (BasicContainer, DirectContainer, IndirectContainer), they are only required to support the container they need. This is also true of an LDP server. 
+
+So while an OSLC server needs to be implemented in a manner that is informed by and compatible with LDP as specified in the MUST, SHOULD and MAY conformance clauses in the OSLC Core 3.0 spec, an OSLC server need not be a generic, full-featured LDP server. Instead, it only needs to implement that part of LDP that is required to provide its services in a manner that is compatible with the OSLC Core 3.0 specification. In fact, generic LDP capabilities in an OSLC server could cause problems because the server would not for example recognize IndirectContainers that a client might create. 
+
+For this reason, and many of the pros and cons listed above, I think the oslc-service should be implemented independently of ldp-service, allowing users to create apps that use these middleware components through routes as they wish, but not coupling the two together.
+
+This will allow oslc-service to be implemented simply, implementing only those parts of LDP that are needed to meet the conformance criteria in the OSLC Core 3.0 specification, and not providing additional LDP capabilities that would complicate the oslc-service, or create containers it doesn't need or can't use.
 
 
 ## [[ Selective Properties ]]
