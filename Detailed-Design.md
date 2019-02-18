@@ -1,6 +1,6 @@
 ## oslc-service: An Express.js Middleware Component for OSLC services
 
-oslc-service is an Express.js middleware component that can be used to provide OSLC services to any Node/Express Web application. oslc-service provides OSLC services by implementing the OSLC capabilities defined in the OASIS OSLC specifications.
+oslc-service is an Express.js middleware component that can be used to provide OSLC services to any Node/Express Web application. oslc-service provides OSLC services by implementing the OSLC capabilities defined in the OASIS [OSLC Core specification](http://docs.oasis-open.org/oslc-core/oslc-core/v3.0/oslc-core-v3.0-part1-overview.html).
 
 A typical Express Web application would include OSLC services using code similar to the following:
 ```
@@ -21,6 +21,7 @@ console.log('oslc-server running on port:'+env.listenPort);
 ```
 Environment and other configuration information is provided in env.js. This configuration information would usually include:
 * the environment in which the application is intended to run (dev, test, production), 
+* The HTTP scheme, host and port to use for communication
 * the starting service provider catalog describing the OSLC domains and services the server should be configured with,
 * configuration information for the underlying database, and
 * any other configuration information that might be specific to the application. 
@@ -48,7 +49,7 @@ oslc-service supports the following features:
 - Dynamically configured at startup based on a service provider catalog RDF configuration file
     - supported domains with dynamic configuration based on chosen domain vocabularies and shapes
     - default root containers (created if missing)
-    - root LDPCS (create any that are missing on startup)
+    - root LDPCs (create any that are missing on startup)
 - Implemented as an `Express.js` middleware component to exploit dynamic and asynchronous capabilities of JavaScript and Node
 - Provides an architecture for implementing OSLC adapters to existing data sources:
     - Utilizes an LDP API for LDP capabilities and persistence of resources as needed
@@ -56,7 +57,7 @@ oslc-service supports the following features:
 
 Future features:
 - Actions and Automation
-- Tracked Resource Set
+- Tracked Resource Sets
 
 The rest of this Wiki contains notes on the implementation of, and documentation for the use of oslc-service.
 
@@ -72,18 +73,19 @@ oslc-service, like all the OSLC4JS projects is Open Source software using the Ap
 ## [[ High Level Design | High Level Design ]]
 
 oslc-services is an express middleware component that can be used to add OSLC capabilities on resources in an Express.js application. 
-![OSLC4JS Architecture](https://github.com/OSLC/oslc-service/blob/master/public/images/iot-server-arch.png)
+![OSLC4JS Architecture](https://github.com/OSLC/oslc-service/blob/master/public/images/Overall-Design.png)
 
-The implementation of ldp-service cannot be a simple delegation to adapter middleware since the interaction between ldp-service and its required storage services does not fit a simple chain of command pattern. For example, creating a new resource and adding it to container involves multiple interactions depending on how the LDPC is implemented. So ldp-service uses an abstract storage.js services interface to specify its storage service requirements, and then different storage service implementations implement this abstract interface. 
+OSLC Core 3.0 leverages LDP to formalize the resources that an OSLC server provides. This reduces the variability of OSLC servers by having predictable resource formats (Turtle and JSON-LD) so that applications can understand the state of the resource representation, and how to find the links to other potentially interesting resources by leveraging RDF. 
 
-Like ldp-service, the implementation of the oslc-service needs flexible access to LDP services and the database. There are cases where the implementation of an OSLC capability/service requires getting the resource and then processing the result. There are other cases where it doesn’t (mostly the CRUD operations). So the interaction between oslc-service, ldp-service and the storage services can be complex and also does not follow a simple chain of command pattern.
+However, an OSLC server is not required to be a general purpose LDP server. Rather an OSLC server needs to decide how it organizes and implements its resources. OSLC servers are required to support LDPCs for resource containment, but they are not required to support any LDPC container (BasicContainer, DirectContainer, IndirectContainer), they are only required to support the container they need.
 
-The implementation of an OSLC capability by oslc-service could:
-1. Delegate whatever it can to ldp-service, especially the CRUD resource operations
-2. Access storage services directly to implement some things such as Query Capability that are not part of LDP
-3. Combine the two since ldp-service exposes its CRUD methods into reusable functions that it calls to implement its own express middleware. These functions could also be called by other services like oslc-service that need similar capability, but have to make additional response modifications.  
+The implementation of oslc-service cannot be a simple delegation to ldp-service adapter middleware since the interaction between oslc-service and LDP as well as its required storage services does not fit a simple chain of command pattern. For example, creating a new resource and adding it to container involves multiple interactions depending on how the LDPC is implemented. So ldp-service uses an abstract storage.js services interface to specify its storage service requirements, and then different storage service implementations implement this abstract interface. 
 
-There can be many ldp-service instantiations on different storage services used by the same oslc-server. Since oslc-service also depends on storage services (for resource preview, attachments, OSLC 2.0 discovery resources, OSLC query, selective properties), then it is oslc-service that will instantiate the storage services for a particular route, providing that implementation to the ldp-service it uses.
+For this reason the oslc-service does not delegate to ldp-service, it uses ldp.js, an LDP API that is also used by ldp-service to build OSLC capabilities on LDP. 
+
+This will allow oslc-service to be implemented simply, implementing only those parts of LDP that are needed to meet the conformance criteria in the OSLC Core 3.0 specification, and not providing additional LDP capabilities that would complicate the oslc-service, or create containers it doesn't need or can't use.
+
+There can be many oslc-service instantiations on different storage services used by the same oslc-server. Since oslc-service depends on storage services (for resource preview, attachments, OSLC 2.0 discovery resources, OSLC query, selective properties), it is the oslc-server that will instantiate the storage services for a particular route, providing that implementation to the oslc-service that uses it.
 
 ## [[ Persistence Strategy ]]
 
@@ -93,52 +95,45 @@ Any user of oslc-service will need to specify the storage services concrete impl
 
 ## [[ Configuration | Configuration ]]
 
-Use config.json to specify the configuration information that will be loaded by env.js. For example::
+Configuration consists of two basic parts: server environment configuration based on development phase, and express middleware configuration. 
+
+env.js is responsible exploring the environment to determine server configuration information. It gets the configuration from `var config = require('./config.js');` which loads a JavaScript file containing configuration information for the desired environment (development, test, production) as specified in `process.env.NODE_ENV`.
+
+For example, development.js specifies the configuration information that will be loaded by env.js when process.env.NODE_ENV=development:
 ```
-{
+module.exports = {
+	// Development configuration settings
 	"scheme": "http",
 	"host": "localhost",
 	"port": 3000,
 	"context": "/",
-	"storageImpl": "ldp-service-jena",
-	"jenaURL": "http://localhost:3030/univ/"
-}
+	"storageImpl": "storage-jena",
+	"jenaURL": "http://localhost:3030/univ/",
+
+	"services": path.resolve("./services/spc.ttl"),
+	"contentType": "text/turtle"
+} 
 ```
 The config properties are:
 * scheme - http or https
 * host - the host name
 * port - the http port
 * context - the root URI pathname for LDP resources serviced by this configuration. Other context roots could use a different storageImpl.
-* storageImpl - the concrete implementation of the storage.js services to use (e.g. `ldp-storage-jena`)
-* jenaURL - for `ldp-storage-jena`, the URL of the Fuseki TDB dataset that provides the graph database to use. For example, ./fuseki-server --config=../config-univ.ttl starts the Fuseki server using the dataset in the config-univ.ttl file. 
+* storageImpl - the concrete implementation of the storage.js services to use (e.g. `storage-jena`)
+* jenaURL - for `storage-jena`, the URL of the Fuseki TDB2 dataset that provides the graph database to use. For example, ./fuseki-server --config=../config-univ.ttl starts the Fuseki server using the dataset in the config-univ.ttl file. 
 
-
-env.js is responsible exploring the environment and the config.json file to set the application's env configuration properties including:
-* listenHost - host for this app: environment or config.host
-* listenPort - port for this app: environment or config.port
-* scheme - for appBase and ldpBase
-* host
-* port
-* context - LDP root URI pathname
-* appBase - config scheme://host:port
-* ldpBase - config scheme://host:port/context - used only to initialize the root container in the example MongoDB database if it doesn't already exist. Simply creates an LDP BasicContainer at the ldpBase URL. This assumes the database has to have a root container, which could have been created by a PUT to an empty repository, or from OSLC discovery information used to initialize a ServiceProviderCatalog as a BasicContainer.
-
-ldpBase would often be a BasicContainer in the database that is the root of the containment hierarchy for a particular data source. If this resource doesn't exist in the data source, it should be created, perhaps as part of storage.init(env, callback)
-
-The app.js or express.js express configuration file would typically set the following routes:
-1. `express.static(__dirname + '/public')` to serve static HTML pages from ./public folder
-2. route to fill in `req.fullURL = env.appBase + req.originalUrl`. appBase is the scheme//host:port from the env/config information.
-3. Route to fill in `req.rawBody` which is used in the LDP service PUT and POST methods to read the entity request body.
-4. Initializes the db storage services, if there were no errors:
-    1. initializes the `app.use(ldpService(env))` - 
-        * moved to db.init(): attempts to db.get the root container and attempts to create it if it doesn't exist
-        * sets app.route(env.context + '*') , env.context is the ldpBase URL path name. Meaning the req.originalUrl is what matched this pathname, not the fullURL
-        * provides all the route.http methods (route.get(function(req, res, next), etc.) these all end in req.end(), and never call the route next() function.
-    2. initializes the vis services(app, env) - In the sample app index.html resource, every HTTP operation calls a refresh() function that calls visualize which does a GET on /v to get the JSON representation for d3 and redraws the graph, and gets the resource to update its content. 
-        * adds a route: app.get('/v', function(req, res, next) {
-        * uses the db storage service to read all the triples, converts them into a JSON representation that can be consumed by http://d3js.org/d3.v3.min.js 
-    3. the LDP and VIS services are on different routes (typically /r and /v) so only one of them will ever actually return anything. It is the index.html file that calls both of them to refresh its page.
+An HTTP server that uses Express middleware has to configure the middleware components and routes that provide the intended services. The app.js or express.js express configuration file would typically set the following routes:
+1. Serving static HTML pages from ./public folder
+2. Setting the views folder and view engine for processing dynamic HTML pages
+3. Loading and initializing the storage services
+4. Setting up routes to oslc-servics middleware components based on the environment configuration
 5. route to handle errors - writes an error to the console, and does res.send(500, 'Something broke!');
+
+In addition, oslc-service has some specific routes it adds:
+1. route to fill in `req.fullURL = env.appBase + req.originalUrl`. appBase is the scheme//host:port from the env/config information.
+2. Route to fill in `req.rawBody` which is used in the LDP service PUT and POST methods to read the entity request body.
+3. sets app.route(env.context + '*') , env.context is the ldpBase URL path name. Meaning the req.originalUrl is what matched this pathname, not the fullURL
+4. provides all the route.http methods (route.get(function(req, res, next), etc.) these all end in req.end(), and never call the route next() function.
 
 ## [[ Authentication | Authentication ]]
 
@@ -167,73 +162,9 @@ As a result, once these LDPCs are setup, the oslc-service can just forward the P
 
 The oslc-v3-sample implementation Sam and Steve did in Java implements a single set of REST services for OSLC V3. These services (re)implement whatever LDP capabilities are needed to support that server’s needs. For example, it only uses BasicContainers so there’s no implementation of DirectContainers.
 
-### Exploring oslc-service and ldp-service integration
 
-So how should oslc-service be implemented if it can't simply reuse ldp-service middleware in a chain of responsibility?
 
-First let's explore Express.js a bit more. 
 
-There is no way to specify an express middleware route based on Link or Accept headers. The GET on a route needs to check the Accept header (with req.accepts or req.format) and do what is needed.
-
-Express middleware functions can perform the following tasks:
-* Execute any code 
-* Make changes to the request and the response objects that will be available to the next middleware function
-* End the request-response cycle with something like res.send(), res.sendStatus(), res.writeHead(), res.end(), etc.
-* Call the next middleware in the stack.
-
-The Express request-response lifecycle through middleware routing is as follows:
-￼
-1. The first middleware function in the pipeline will be invoked to process the request
-2. Each middleware function may end the request by sending response to client, or invoke the next middleware function by calling next(), or hand over the request to an error-handling middleware by calling next(err) with an error argument
-3. Each middleware function receives input in the req and res arguments as the result of previous middleware function
-4. If the request reaches the last middleware in the pipeline, we can assume a 404 error
-
-This is a strict chain of command/responsibility pattern.
-
-But oslc-service design indicates that ldp-service capabilities may not be used only in a simple chain of command. Rather an oslc-service request needs to interleave ldp-service method calls in its implementation in order to reuse its LDP capabilities. So how are oslc-service and ldp-service integrated? There are two options:
-1. Refactor ldp-service into a reusable API and Express middleware component
-2. Implement all oslc-service middleware functions using storage.js services directly, reproducing only those parts of LDP that are needed specifically for the features this oslc-service supports.
-
-ldp-service could be reimplemented so that all its ldpService.get(), etc. methods are public, but only set res.ldpStatus and res.ldpResource (an IndexedFormula) properties on the express middleware function's response argument. This recognizes that these ldp-services may be reused outside a simple chain of command pattern.
-
-Then an ldp-service could provide router.get(). etc methods that call their own ldpService.get() methods and handle the serialization and res.send() of the result in order to also provide a middleware component that can be used in other contexts.
-
-oslc-service could then call ldpService.get() to get partial results in res.ldpResource, and then finish up. ldpService.get() could be called before or after other oslc-service code as needed.
-
-The serialization code to convert the IndexedFormula to the output representation could also be exposed as public methods in ldpService since this is reusable code.
-
-Pros:
-* LDP implementation is flexible and reusable for other services that like OSLC could be built on LDP
-* No duplicated LDP code
-* Different oslc-service implementations could use LDP differently, say using DirectContainers instead of BasicContainers.
-
-Cons:
-* Lots of coupling between oslc-service and ldp-service (but that is how the OSLC standard is specified)
-* There may be cases there the ldp-service API doesn't fit well with the needs of oslc-server, making the API less reusable
-* Additional code in ldp-service to provide the API and middleware functions.
-
-Alternatively oslc-service could follow the same approach as oslc-v3-sample, and just clone whatever LDP capabilities it needs for its own use, and not rely on ldp-service middleware at all.
-
-Pros:
-* Simple, stand-alone oslc-service implementation that doesn't need to deal with all the complexity of LDP, it only implements that part of LDP needed to support its particular design
-* No dependency on ldp-service - but then storage.js would need to be refactored into a separate module to be used by oslc-service and ldp-service if they are to be common
-* No need to have storage.js be consistent across oslc-service and ldp-service as they are decoupled. oslc-service can have a storage.js that understands OSLC query for example.
-* All the OSLC spec clauses are implemented in the same module, so the request-response lifecycle is clear and simple.
-
-Cons:
-* There would be a lot of LDP code replicated in oslc-service, especially for handling Link headers and paging. (But oslc-service would probably need to implement OSLC 2.0 paging anyway).
-
-Which approach should be used?
-
-OSLC Core 3.0 leverages LDP to formalize the resources that an OSLC server provides. This reduces the variability of OSLC servers by having predictable resource formats (Turtle and JSON-LD) so that applications can understand the state of the resource representation, and how to find the links to other potentially interesting resources by leveraging RDF. 
-
-However, an OSLC server is not required to be a general purpose LDP server. Rather an OSLC server needs to decide how it organizes and implements its resources. OSLC servers are required to support LDPCs for resource containment, but they are not required to support any LDPC container (BasicContainer, DirectContainer, IndirectContainer), they are only required to support the container they need. This is also true of an LDP server. 
-
-So while an OSLC server needs to be implemented in a manner that is informed by and compatible with LDP as specified in the MUST, SHOULD and MAY conformance clauses in the OSLC Core 3.0 spec, an OSLC server need not be a generic, full-featured LDP server. Instead, it only needs to implement that part of LDP that is required to provide its services in a manner that is compatible with the OSLC Core 3.0 specification. In fact, generic LDP capabilities in an OSLC server could cause problems because the server would not for example recognize IndirectContainers that a client might create. 
-
-For this reason, and many of the pros and cons listed above, I think the oslc-service should be implemented independently of ldp-service, allowing users to create apps that use these middleware components through routes as they wish, but not coupling the two together.
-
-This will allow oslc-service to be implemented simply, implementing only those parts of LDP that are needed to meet the conformance criteria in the OSLC Core 3.0 specification, and not providing additional LDP capabilities that would complicate the oslc-service, or create containers it doesn't need or can't use.
 
 
 ## [[ Selective Properties ]]
